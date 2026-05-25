@@ -1,0 +1,93 @@
+﻿@rendermode InteractiveServer
+@page "/adicionar-livro"
+
+@inject NavigationManager Navigation
+
+@using Borgazzo2._0.Components.Models
+@using Borgazzo2._0.Components.Services
+
+<h3>Adicionar Livro</h3>
+
+@if (user.TipoAcesso == TIPO_ACESSO.ADMIN)
+{
+    <p>Você tem permissão para adicionar livros.</p>
+
+    <div>
+
+        <fieldset>
+
+            <label>Nome do livro</label>
+            <br />
+            <input type="text" @bind="livro.NomeLivro" />
+            <br />
+
+            <label>Autor</label>
+            <br />
+            <input type="text" @bind="livro.Autor" />
+            <br />
+
+            <label>Editora</label>
+            <br />
+            <input type="text" @bind="livro.Editora" />
+            <br />
+
+            <label>Gênero</label>
+            <br />
+            <input type="text" @bind="livro.Genero" />
+            <br />
+
+            <label>Descrição</label>
+            <br />
+            <input type="text" @bind="livro.Descricao" />
+            <br />
+
+            <label>Data de lançamento</label>
+            <br />
+            <input type="date" @bind="livro.DataLancamento" />
+            <br />
+            <br />
+
+            <button @onclick="AdicionarLivro">
+                Adicionar Livro
+            </button>
+
+        </fieldset>
+
+    </div>
+}
+else
+{
+    <p>Você não tem permissão para adicionar livros.</p>
+}
+
+<p>@mensagem</p>
+
+@code {
+
+    LivroService livroService = new LivroService();
+
+    Usuario user = new Usuario()
+    {
+        TipoAcesso = TIPO_ACESSO.ADMIN
+    };
+
+    Livro livro = new Livro();
+
+    string mensagem = "";
+
+    public void AdicionarLivro()
+    {
+        try
+        {
+            livroService.AdicionarLivro(livro);
+
+            mensagem = "Livro adicionado com sucesso!";
+
+            Navigation.NavigateTo("/Listalivros");
+        }
+        catch (Exception ex)
+        {
+            mensagem = ex.Message;
+        }
+    }
+}

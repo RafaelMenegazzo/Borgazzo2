@@ -1,0 +1,79 @@
+﻿@rendermode InteractiveServer
+@using Borgazzo2._0.Components.Models
+@using MySql.Data.MySqlClient
+
+@page "/Cadastro"
+
+<h3>Cadastro</h3>
+
+<div>
+
+
+    <fieldset>
+
+        <label>Nome</label>
+        <br />
+        <input type="text" @bind="user.Nome" />
+        <br />
+
+        <label>Email</label>
+        <br />
+        <input type="text" @bind="user.Email" />
+        <br />
+
+        <label>Senha</label>
+        <br />
+        <input type="password" @bind="user.Senha" />
+        <br />
+
+        <br />
+
+        <button @onclick="AdicionarUsuario">
+            Cadastrar
+        </button>
+
+    </fieldset>
+</div>
+
+<p>@mensagem</p>
+
+@code {
+
+    Connection connection = new Connection();
+
+    Usuario user = new Usuario();
+
+    string mensagem = "";
+
+    public void AdicionarUsuario()
+    {
+        try
+        {
+            using (MySqlConnection conn = connection.GetConnection())
+            {
+                conn.Open();
+
+                string sql = @"
+                    INSERT INTO Usuario
+                    (Nome, TipoAcesso, Email, Senha)
+                    VALUES
+                    (@nome, @tipo, @email, @senha)";
+
+                MySqlCommand cmd = new MySqlCommand(sql, conn);
+
+                cmd.Parameters.AddWithValue("@nome", user.Nome);
+                cmd.Parameters.AddWithValue("@tipo", 0);
+                cmd.Parameters.AddWithValue("@email", user.Email);
+                cmd.Parameters.AddWithValue("@senha", user.Senha);
+
+                cmd.ExecuteNonQuery();
+
+                mensagem = "Usuário cadastrado com sucesso!";
+            }
+        }
+        catch (Exception ex)
+        {
+            mensagem = ex.Message;
+        }
+    }
+}

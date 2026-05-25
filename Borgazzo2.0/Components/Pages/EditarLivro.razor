@@ -1,0 +1,86 @@
+﻿@rendermode InteractiveServer
+@page "/editar-livro/{id:int}"
+
+@inject NavigationManager Navigation
+
+@using Borgazzo2._0.Components.Models
+@using Borgazzo2._0.Components.Services
+
+<h3>Editar Livro</h3>
+
+@if (livro != null)
+{
+    <fieldset>
+
+        <label>Nome do livro</label>
+        <br />
+        <input type="text" @bind="livro.NomeLivro" />
+        <br />
+
+        <label>Autor</label>
+        <br />
+        <input type="text" @bind="livro.Autor" />
+        <br />
+
+        <label>Editora</label>
+        <br />
+        <input type="text" @bind="livro.Editora" />
+        <br />
+
+        <label>Gênero</label>
+        <br />
+        <input type="text" @bind="livro.Genero" />
+        <br />
+
+        <label>Descrição</label>
+        <br />
+        <input type="text" @bind="livro.Descricao" />
+        <br />
+
+        <label>Data de lançamento</label>
+        <br />
+        <input type="date" @bind="livro.DataLancamento" />
+        <br />
+        <br />
+
+        <button @onclick="SalvarAlteracoes">
+            Salvar Alterações
+        </button>
+
+    </fieldset>
+}
+
+<p>@mensagem</p>
+
+@code {
+
+    [Parameter]
+    public int id { get; set; }
+
+    LivroService livroService = new LivroService();
+
+    Livro livro = new Livro();
+
+    string mensagem = "";
+
+    protected override void OnInitialized()
+    {
+        livro = livroService.BuscarLivroPorId(id);
+    }
+
+    public void SalvarAlteracoes()
+    {
+        try
+        {
+            livroService.EditarLivro(livro);
+
+            mensagem = "Livro atualizado com sucesso!";
+
+            Navigation.NavigateTo("/Listalivros");
+        }
+        catch (Exception ex)
+        {
+            mensagem = ex.Message;
+        }
+    }
+}

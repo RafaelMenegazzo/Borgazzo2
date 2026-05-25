@@ -1,0 +1,84 @@
+﻿@rendermode InteractiveServer
+@using Borgazzo2._0.Components.Models
+@using Microsoft.EntityFrameworkCore.Metadata.Internal
+@using MySql.Data.MySqlClient
+@using Microsoft.AspNetCore.Components
+@inject NavigationManager Navigation
+
+@page "/"
+
+<h3>Login</h3>
+
+<div>
+    <fieldset>
+
+        <label>Email</label>
+        <br />
+        <input type="text" @bind="user.Email" />
+        <br />
+
+        <label>Senha</label>
+        <br />
+        <input type="password" @bind="user.Senha" />
+        <br />
+        <br />
+
+        <button @onclick="RealizarLogin">
+            Login
+        </button>
+
+    </fieldset>
+
+    <br />
+
+    <a href="/Cadastro">Cadastrar</a>
+</div>
+
+<p>@mensagem</p>
+
+@code {
+
+    Connection connection = new Connection();
+
+    Usuario user = new Usuario();
+
+    string mensagem = "";
+
+    public void RealizarLogin()
+    {
+        try
+        {
+            using (MySqlConnection conn = connection.GetConnection())
+            {
+                conn.Open();
+
+                string sql = @"
+                    SELECT *
+                    FROM Usuario
+                    WHERE Email = @email
+                    AND Senha = @senha";
+
+                MySqlCommand cmd = new MySqlCommand(sql, conn);
+
+                cmd.Parameters.AddWithValue("@email", user.Email);
+                cmd.Parameters.AddWithValue("@senha", user.Senha);
+
+                MySqlDataReader reader = cmd.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    mensagem = "Login realizado!";
+                    Navigation.NavigateTo("/ListaLivros");  
+                }
+                else
+                {
+                    mensagem = "Email ou senha inválidos";
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            mensagem = ex.Message;
+        }
+    }
+}

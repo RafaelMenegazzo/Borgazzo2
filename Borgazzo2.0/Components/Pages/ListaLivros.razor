@@ -1,0 +1,98 @@
+﻿@rendermode InteractiveServer
+@page "/Listalivros"
+
+@using Borgazzo2._0.Components.Models
+@using Borgazzo2._0.Components.Services
+@using Microsoft.EntityFrameworkCore.Metadata.Internal
+@inject NavigationManager Navigation
+
+<h3>Lista de Livros</h3>
+
+
+<a href="/adicionar-livro">Adicionar Livro</a>
+
+<table border="1">
+
+    <tr>
+        <th>Nome</th>
+        <th>Autor</th>
+        <th>Editora</th>
+        <th>Gênero</th>
+        <th>Ações</th>
+    </tr>
+
+    @foreach (var livro in livros)
+    {
+        <tr>
+
+            <td>@livro.NomeLivro</td>
+            <td>@livro.Autor</td>
+            <td>@livro.Editora</td>
+            <td>@livro.Genero</td>
+
+            <td>
+
+                
+                
+                <button @onclick="() => AlugarLivro(livro.Id)">
+                    Alugar
+                </button>
+
+                @if(usuarioLogado.TipoAcesso == TIPO_ACESSO.ADMIN)
+                {
+                    <button @onclick='() => Navigation.NavigateTo($"/editar-livro/{livro.Id}")'>
+                        Editar
+                    </button>
+
+                    <button @onclick="() => ExcluirLivro(livro.Id)">
+                        Excluir
+                    </button>
+                }
+
+            </td>
+
+        </tr>
+    }
+
+</table>
+
+<p>@mensagem</p>
+
+@code {
+
+    LivroService livroService = new LivroService();
+
+    List<Livro> livros = new();
+
+    string mensagem = "";
+
+    Usuario usuarioLogado = new Usuario()
+    {
+        Nome = "Admin",
+        TipoAcesso = TIPO_ACESSO.ADMIN
+    };
+
+    protected override void OnInitialized()
+    {
+        livros = livroService.ListarLivros();
+    }
+
+    public void ExcluirLivro(int id)
+    {
+        livroService.ExcluirLivro(id);
+
+        livros = livroService.ListarLivros();
+
+        mensagem = "Livro excluído!";
+    }
+
+    public void EditarLivro(int id)
+    {
+        mensagem = $"Editar livro {id}";
+    }
+
+    public void AlugarLivro(int id)
+    {
+        mensagem = $"Livro {id} alugado!";
+    }
+}
